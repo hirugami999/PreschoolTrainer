@@ -20,9 +20,44 @@ workflows:
         script: flutter test
 
 
-      - name: Build iOS without code signing
-        script: flutter build ios --debug --no-codesign
+      - name: Build iOS Release without code signing
+        script: flutter build ios --release --no-codesign
+
+      - name: Package and verify unsigned IPA
+        script: |
+          set -eu
+          app_dir="$PWD/build/ios/iphoneos/Runner.app"
+          ipa_dir="$PWD/build/ios/ipa"
+          ipa_name="PreschoolTrainer-unsigned.ipa"
+          plist="$app_dir/Info.plist"
+
+          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")
+          if [ "$bundle_id" != "kz.preschooltrainer.preschoolTrainer" ]; then
+            echo "Unexpected Bundle Identifier: $bundle_id" >&2
+            exit 1
+          fi
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")
+          test -n "$executable" && test -x "$app_dir/$executable" || exit 1
+
+          package_dir=$(mktemp -d "${TMPDIR:-/tmp}/preschool-ipa.XXXXXXXX")
+          trap 'rm -rf -- "$package_dir"' EXIT
+          mkdir -p "$package_dir/Payload" "$ipa_dir"
+          cp -pRP "$app_dir" "$package_dir/Payload/"
+
+          archive="$package_dir/$ipa_name"
+          (
+            cd "$package_dir"
+            zip -q -r -y "$archive" Payload
+          )
+
+          unzip -tq "$archive"
+          unzip -Z1 "$archive" > "$package_dir/entries.txt"
+          grep -Fxq 'Payload/Runner.app/Info.plist' "$package_dir/entries.txt"
+          grep -Fxq "Payload/Runner.app/$executable" "$package_dir/entries.txt"
+          mv "$archive" "$ipa_dir/$ipa_name"
+          printf 'Verified IPA for %s at %s/%s\n' "$bundle_id" "$ipa_dir" "$ipa_name"
 
     artifacts:
+      - build/ios/ipa/PreschoolTrainer-unsigned.ipa
       - build/ios/iphoneos/**/*.app
       - /tmp/xcodebuild_logs/*.log
