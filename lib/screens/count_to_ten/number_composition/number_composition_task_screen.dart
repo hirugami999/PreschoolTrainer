@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../widgets/exercise_layout.dart';
 import '../../result_screen.dart';
+import '../../../progress/level_ids.dart';
 import 'missing_number_examples.dart';
 import 'number_composition_examples.dart';
 
@@ -82,6 +83,10 @@ class _NumberCompositionTaskScreenState
         context,
         MaterialPageRoute(
           builder: (context) => ResultScreen(
+            levelId: LevelIds.composition(
+              widget.number,
+              widget.isMissingNumber,
+            ),
             correctAnswers: _correctAnswers,
             totalTasks: _totalTasks,
           ),

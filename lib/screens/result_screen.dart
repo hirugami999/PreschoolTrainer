@@ -5,14 +5,55 @@ import 'package:flutter/material.dart';
 import '../widgets/app_scaffold.dart';
 import '../widgets/app_style.dart';
 import '../widgets/corner_mascot.dart';
+import '../progress/progress_store.dart';
+import '../progress/progress_scope.dart';
+import 'learning_path_screen.dart';
 
-class ResultScreen extends StatelessWidget {
+class ResultScreen extends StatefulWidget {
   final int correctAnswers, totalTasks;
+  final String? levelId;
+  final ProgressStore? progressStore;
   const ResultScreen({
     super.key,
     required this.correctAnswers,
     required this.totalTasks,
+    this.levelId,
+    this.progressStore,
   });
+  @override
+  State<ResultScreen> createState() => _ResultScreenState();
+}
+
+class _ResultScreenState extends State<ResultScreen> {
+  bool _saveFailed = false;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.levelId != null) _saveProgress();
+  }
+
+  Future<void> _saveProgress() async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      await (widget.progressStore ?? ProgressScope.read(context)).record(
+        widget.levelId!,
+        widget.correctAnswers,
+        widget.totalTasks,
+      );
+      if (mounted) setState(() => _saveFailed = false);
+    } catch (_) {
+      if (mounted) setState(() => _saveFailed = true);
+    } finally {
+      _saving = false;
+    }
+  }
+
+  int get correctAnswers => widget.correctAnswers;
+  int get totalTasks => widget.totalTasks;
+
   @override
   Widget build(BuildContext context) => AppScaffold(
     title: 'Готово!',
@@ -59,6 +100,16 @@ class ResultScreen extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 16),
+                  Text(
+                    '${'★' * calculateStars(correctAnswers, totalTasks)}'
+                    '${'☆' * (3 - calculateStars(correctAnswers, totalTasks))}',
+                    semanticsLabel:
+                        'Звёзд: ${calculateStars(correctAnswers, totalTasks)} из 3',
+                    style: const TextStyle(
+                      fontSize: 32,
+                      color: AppStyle.yellow,
+                    ),
+                  ),
                   const Text(
                     'Ты молодец!',
                     textAlign: TextAlign.center,
@@ -83,6 +134,29 @@ class ResultScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
+            if (_saving)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text('Сохраняем прогресс…', textAlign: TextAlign.center),
+              ),
+            if (_saveFailed)
+              TextButton(
+                onPressed: _saveProgress,
+                child: const Text('Не удалось сохранить. Повторить'),
+              ),
+            if (widget.levelId != null) ...[
+              ElevatedButton(
+                onPressed: () => Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        LearningPathScreen(progressStore: widget.progressStore),
+                  ),
+                ),
+                child: const Text('Мой путь'),
+              ),
+              const SizedBox(height: 12),
+            ],
             ElevatedButton.icon(
               onPressed: () =>
                   Navigator.popUntil(context, (route) => route.isFirst),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/exercise_layout.dart';
 import '../result_screen.dart';
+import '../../progress/level_ids.dart';
 
 class StepTaskScreen extends StatefulWidget {
   final int step;
@@ -41,7 +42,6 @@ class _StepTaskScreenState extends State<StepTaskScreen> {
     final minimum = widget.step > 0 ? 0 : amount;
     final choices = 11 - amount;
     if (currentTask > 1 && amount > 2 && choices > 1) {
-      // Pick an index from the range with the previous operand removed.
       final candidate = minimum + random.nextInt(choices - 1);
       firstNumber = candidate < firstNumber ? candidate : candidate + 1;
     } else {
@@ -83,6 +83,7 @@ class _StepTaskScreenState extends State<StepTaskScreen> {
         context,
         MaterialPageRoute(
           builder: (context) => ResultScreen(
+            levelId: LevelIds.step(widget.step),
             correctAnswers: correctAnswers,
             totalTasks: totalTasks,
           ),

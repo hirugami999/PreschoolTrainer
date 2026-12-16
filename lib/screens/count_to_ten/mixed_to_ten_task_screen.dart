@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/exercise_layout.dart';
 import '../result_screen.dart';
+import '../../progress/level_ids.dart';
 
 class MixedToTenTaskScreen extends StatefulWidget {
   const MixedToTenTaskScreen({super.key});
@@ -78,6 +79,7 @@ class _MixedToTenTaskScreenState extends State<MixedToTenTaskScreen> {
         context,
         MaterialPageRoute(
           builder: (context) => ResultScreen(
+            levelId: LevelIds.mixedToTen,
             correctAnswers: correctAnswers,
             totalTasks: totalTasks,
           ),

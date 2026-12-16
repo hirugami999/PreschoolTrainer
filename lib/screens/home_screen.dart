@@ -10,7 +10,7 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          // Фон с математическими символами
+          // Фон
           Positioned.fill(
             child: Image.asset('assets/images/math_bg.png', fit: BoxFit.cover),
           ),

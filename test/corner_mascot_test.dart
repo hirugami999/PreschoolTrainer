@@ -12,6 +12,9 @@ void main() {
     tester,
   ) async {
     await _showScreen(tester, const Size(390, 840), const MathScreen());
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+    scroll.position.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pumpAndSettle();
     final mascots = find.byType(CornerMascot);
     expect(mascots, findsNWidgets(2));
     final lastCard = tester.getRect(find.byType(TopicCard).last);
@@ -29,6 +32,8 @@ void main() {
       expect(bounds.top, greaterThan(lastCard.bottom));
       expect(bounds.bottom, lessThanOrEqualTo(840 - 28));
     }
+    await tester.ensureVisible(find.text('Состав числа'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Состав числа'));
     await tester.pumpAndSettle();
     expect(find.text('3'), findsOneWidget);

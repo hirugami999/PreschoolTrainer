@@ -15,6 +15,12 @@ import 'package:preschool_trainer/screens/result_screen.dart';
 import 'package:preschool_trainer/widgets/topic_card.dart';
 import 'package:preschool_trainer/widgets/answer_options.dart';
 import 'package:preschool_trainer/widgets/exercise_layout.dart';
+import 'package:preschool_trainer/screens/crossing_ten/crossing_ten_examples.dart';
+import 'package:preschool_trainer/screens/crossing_ten/crossing_ten_screen.dart';
+import 'package:preschool_trainer/screens/crossing_ten/crossing_ten_task_screen.dart';
+import 'package:preschool_trainer/screens/multiplication/multiplication_screen.dart';
+import 'package:preschool_trainer/screens/multiplication/multiplication_task_screen.dart';
+import 'package:preschool_trainer/screens/multiplication/multiplication_examples.dart';
 
 void main() {
   testWidgets('Home opens mathematics', (tester) async {
@@ -42,6 +48,14 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         final screens = <Widget>[
           const MathScreen(),
+          const MultiplicationScreen(),
+          const MultiplicationScreen(mode: TableMode.multiplication),
+          const MultiplicationScreen(mode: TableMode.division),
+          const MultiplicationTaskScreen(factor: 10, mode: TableMode.division),
+          const MultiplicationTaskScreen(mode: TableMode.mixed),
+          const MultiplicationTaskScreen(factor: 10),
+          const CrossingTenScreen(),
+          const CrossingTenTaskScreen(mode: CrossingTenMode.mixed),
           const CountToTenScreen(),
           const OperationTopicsScreen(isAddition: true),
           const OperationTopicsScreen(isAddition: false),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/exercise_layout.dart';
 import '../result_screen.dart';
+import '../../progress/level_ids.dart';
 
 class PlusOneTaskScreen extends StatefulWidget {
   const PlusOneTaskScreen({super.key});
@@ -67,6 +68,7 @@ class _PlusOneTaskScreenState extends State<PlusOneTaskScreen> {
         context,
         MaterialPageRoute(
           builder: (context) => ResultScreen(
+            levelId: LevelIds.step(1),
             correctAnswers: correctAnswers,
             totalTasks: totalTasks,
           ),

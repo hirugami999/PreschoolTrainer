@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class AnswerOptions extends StatelessWidget {
   final int minValue;
   final int maxValue;
+  final List<int>? values;
   final bool enabled;
   final ValueChanged<int> onAnswerSelected;
 
@@ -11,24 +12,25 @@ class AnswerOptions extends StatelessWidget {
     required this.minValue,
     required this.maxValue,
     required this.onAnswerSelected,
+    this.values,
     this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final count = maxValue - minValue + 1;
+    final answers =
+        values ??
+        List.generate(maxValue - minValue + 1, (index) => minValue + index);
 
     return GridView.count(
-      crossAxisCount: 3,
+      crossAxisCount: values == null ? 3 : 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
       mainAxisExtent: 72,
 
-      children: List.generate(count, (index) {
-        final value = minValue + index;
-
+      children: answers.map((value) {
         return ElevatedButton(
           onPressed: enabled ? () => onAnswerSelected(value) : null,
 
@@ -38,12 +40,15 @@ class AnswerOptions extends StatelessWidget {
             ),
           ),
 
-          child: Text(
-            '$value',
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '$value',
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
           ),
         );
-      }),
+      }).toList(),
     );
   }
 }

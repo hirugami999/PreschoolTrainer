@@ -12,6 +12,7 @@ class ExerciseLayout extends StatelessWidget {
   final bool enabled;
   final ValueChanged<int> onAnswerSelected;
   final int? correctAnswers;
+  final List<int>? answerValues;
   const ExerciseLayout({
     super.key,
     required this.title,
@@ -25,6 +26,7 @@ class ExerciseLayout extends StatelessWidget {
     required this.enabled,
     required this.onAnswerSelected,
     this.correctAnswers,
+    this.answerValues,
   });
   @override
   Widget build(BuildContext context) => AppScaffold(
@@ -79,6 +81,7 @@ class ExerciseLayout extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               AnswerOptions(
+                values: answerValues,
                 minValue: minValue,
                 maxValue: maxValue,
                 enabled: enabled,

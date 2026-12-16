@@ -5,14 +5,24 @@ import 'package:preschool_trainer/screens/count_to_ten/number_composition/number
 import 'package:preschool_trainer/screens/count_to_ten/plus_one_task_screen.dart';
 import 'package:preschool_trainer/screens/count_to_ten/step_task_screen.dart';
 import 'package:preschool_trainer/screens/result_screen.dart';
+import 'package:preschool_trainer/screens/crossing_ten/crossing_ten_examples.dart';
+import 'package:preschool_trainer/screens/crossing_ten/crossing_ten_task_screen.dart';
 import 'package:preschool_trainer/widgets/answer_options.dart';
 import 'package:preschool_trainer/widgets/exercise_layout.dart';
+import 'package:preschool_trainer/screens/multiplication/multiplication_task_screen.dart';
+import 'package:preschool_trainer/screens/multiplication/multiplication_examples.dart';
 
 const _delay = Duration(milliseconds: 1200);
 const _last50Milliseconds = Duration(milliseconds: 50);
 
 void main() {
   const exercises = <String, Widget>{
+    'Division': MultiplicationTaskScreen(factor: 2, mode: TableMode.division),
+    'Multiplication and division': MultiplicationTaskScreen(
+      mode: TableMode.mixed,
+    ),
+    'Multiplication': MultiplicationTaskScreen(factor: 10),
+    'Crossing ten': CrossingTenTaskScreen(mode: CrossingTenMode.mixed),
     'Step': StepTaskScreen(step: 1, title: '+1'),
     'Mixed': MixedToTenTaskScreen(),
     'Composition examples': NumberCompositionTaskScreen(
@@ -35,7 +45,7 @@ void main() {
       final layout = _exerciseLayout(tester);
       final answer = find.descendant(
         of: find.byType(AnswerOptions),
-        matching: find.text('${layout.minValue}'),
+        matching: find.text('${layout.answerValues?.first ?? layout.minValue}'),
       );
       await tester.tap(answer);
       await tester.tap(answer);
@@ -133,7 +143,7 @@ Future<void> _reachFinalTask(WidgetTester tester) async {
   for (var task = 1; task < total; task++) {
     final layout = _exerciseLayout(tester);
     expect(layout.currentTask, task);
-    layout.onAnswerSelected(layout.minValue);
+    layout.onAnswerSelected(layout.answerValues?.first ?? layout.minValue);
     await tester.pump(_delay);
   }
   expect(_exerciseLayout(tester).currentTask, total);
@@ -141,7 +151,7 @@ Future<void> _reachFinalTask(WidgetTester tester) async {
 
 Future<void> _answerAndLeaveJustBeforeTransition(WidgetTester tester) async {
   final layout = _exerciseLayout(tester);
-  layout.onAnswerSelected(layout.minValue);
+  layout.onAnswerSelected(layout.answerValues?.first ?? layout.minValue);
   await tester.pump();
   await tester.pump(_delay - _last50Milliseconds);
   await tester.tap(find.byTooltip('Назад'));
