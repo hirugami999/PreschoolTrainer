@@ -21,7 +21,7 @@ class TopicCard extends StatelessWidget {
     excludeSemantics: true,
     child: Material(
       color: AppStyle.blue,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(AppStyle.cardRadius),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onPressed,

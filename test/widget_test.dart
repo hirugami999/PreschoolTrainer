@@ -37,6 +37,7 @@ void main() {
 
   for (final size in [
     const Size(320, 568),
+    const Size(414, 896),
     const Size(568, 320),
     const Size(800, 1024),
   ]) {

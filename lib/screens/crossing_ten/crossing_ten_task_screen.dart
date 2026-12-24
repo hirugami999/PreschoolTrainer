@@ -56,6 +56,7 @@ class _CrossingTenTaskScreenState extends State<CrossingTenTaskScreen> {
     final example = examples[taskIndex];
     final answered = feedbackIsCorrect != null;
     return ExerciseLayout(
+      correctValue: example.answer,
       title: widget.mode.title,
       example: '${example.expression} = ${answered ? example.answer : '?'}',
       currentTask: taskIndex + 1,

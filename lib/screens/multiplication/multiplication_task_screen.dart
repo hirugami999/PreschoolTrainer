@@ -10,11 +10,13 @@ import 'multiplication_examples.dart';
 class MultiplicationTaskScreen extends StatefulWidget {
   final int? factor;
   final TableMode mode;
+  final List<MultiplicationExample>? reviewExamples;
 
   const MultiplicationTaskScreen({
     super.key,
     this.factor,
     this.mode = TableMode.multiplication,
+    this.reviewExamples,
   });
 
   @override
@@ -24,17 +26,19 @@ class MultiplicationTaskScreen extends StatefulWidget {
 
 class _MultiplicationTaskScreenState extends State<MultiplicationTaskScreen> {
   final random = Random();
-  late final examples = switch (widget.mode) {
-    TableMode.multiplication => generateMultiplicationExamples(
-      random,
-      factor: widget.factor,
-    ),
-    TableMode.division => generateDivisionExamples(
-      random,
-      divisor: widget.factor,
-    ),
-    TableMode.mixed => generateMixedTableExamples(random),
-  };
+  late final examples =
+      widget.reviewExamples ??
+      switch (widget.mode) {
+        TableMode.multiplication => generateMultiplicationExamples(
+          random,
+          factor: widget.factor,
+        ),
+        TableMode.division => generateDivisionExamples(
+          random,
+          divisor: widget.factor,
+        ),
+        TableMode.mixed => generateMixedTableExamples(random),
+      };
   String get levelId => switch (widget.mode) {
     TableMode.multiplication => LevelIds.multiplication(widget.factor),
     TableMode.division => LevelIds.division(widget.factor),
@@ -47,12 +51,14 @@ class _MultiplicationTaskScreenState extends State<MultiplicationTaskScreen> {
   int taskIndex = 0;
   int correctAnswers = 0;
   bool? feedbackIsCorrect;
+  final mistakes = <MultiplicationExample>[];
 
   void selectAnswer(int answer) {
     if (feedbackIsCorrect != null) return;
     setState(() {
       feedbackIsCorrect = answer == examples[taskIndex].answer;
       if (feedbackIsCorrect!) correctAnswers++;
+      if (!feedbackIsCorrect!) mistakes.add(examples[taskIndex]);
     });
     Future.delayed(const Duration(milliseconds: 1200), () {
       if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
@@ -61,7 +67,15 @@ class _MultiplicationTaskScreenState extends State<MultiplicationTaskScreen> {
           context,
           MaterialPageRoute(
             builder: (_) => ResultScreen(
-              levelId: levelId,
+              levelId: widget.reviewExamples == null ? levelId : null,
+              isReview: widget.reviewExamples != null,
+              reviewBuilder: mistakes.isEmpty
+                  ? null
+                  : (_) => MultiplicationTaskScreen(
+                      mode: widget.mode,
+                      factor: widget.factor,
+                      reviewExamples: List.unmodifiable(mistakes),
+                    ),
               correctAnswers: correctAnswers,
               totalTasks: examples.length,
             ),
@@ -82,17 +96,20 @@ class _MultiplicationTaskScreenState extends State<MultiplicationTaskScreen> {
     final example = examples[taskIndex];
     final answered = feedbackIsCorrect != null;
     return ExerciseLayout(
-      title: switch (widget.mode) {
-        TableMode.multiplication =>
-          widget.factor == null
-              ? 'Смешанные примеры'
-              : 'Таблица ×${widget.factor}',
-        TableMode.division =>
-          widget.factor == null
-              ? 'Смешанное деление'
-              : 'Таблица ÷${widget.factor}',
-        TableMode.mixed => 'Умножение и деление',
-      },
+      correctValue: example.answer,
+      title: widget.reviewExamples != null
+          ? 'Повторим ошибки'
+          : switch (widget.mode) {
+              TableMode.multiplication =>
+                widget.factor == null
+                    ? 'Смешанные примеры'
+                    : 'Таблица ×${widget.factor}',
+              TableMode.division =>
+                widget.factor == null
+                    ? 'Смешанное деление'
+                    : 'Таблица ÷${widget.factor}',
+              TableMode.mixed => 'Умножение и деление',
+            },
       example: '${example.expression} = ${answered ? example.answer : '?'}',
       currentTask: taskIndex + 1,
       totalTasks: examples.length,

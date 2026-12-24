@@ -99,6 +99,7 @@ class _StepTaskScreenState extends State<StepTaskScreen> {
     final displayedAnswer = isAnswered ? '$correctAnswer' : '?';
 
     return ExerciseLayout(
+      correctValue: correctAnswer,
       title: widget.title,
       example: '$firstNumber $operation $amount = $displayedAnswer',
       currentTask: currentTask,

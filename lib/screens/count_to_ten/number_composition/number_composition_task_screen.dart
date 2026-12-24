@@ -115,6 +115,7 @@ class _NumberCompositionTaskScreenState
     }
 
     return ExerciseLayout(
+      correctValue: _correctAnswer,
       title: widget.isMissingNumber
           ? 'Число пропало: ${widget.number}'
           : 'Примеры: ${widget.number}',

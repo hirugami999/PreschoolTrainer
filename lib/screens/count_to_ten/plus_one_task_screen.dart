@@ -81,6 +81,7 @@ class _PlusOneTaskScreenState extends State<PlusOneTaskScreen> {
   Widget build(BuildContext context) {
     final displayedAnswer = isAnswered ? '${number + 1}' : '?';
     return ExerciseLayout(
+      correctValue: number + 1,
       title: '+1 в пределах 10',
       example: '$number + 1 = $displayedAnswer',
       currentTask: currentTask,

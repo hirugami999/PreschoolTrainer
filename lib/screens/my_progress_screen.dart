@@ -28,6 +28,11 @@ class MyProgressScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text('Всего звёзд: $stars', style: const TextStyle(fontSize: 24)),
+          const SizedBox(height: 12),
+          Text(
+            'Завершено тренировок: ${results.fold(0, (sum, result) => sum + result.attempts)}',
+            style: const TextStyle(fontSize: 20),
+          ),
           const SizedBox(height: 24),
           for (final section in learningSections) ...[
             Padding(

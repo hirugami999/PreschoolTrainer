@@ -94,6 +94,7 @@ class _MixedToTenTaskScreenState extends State<MixedToTenTaskScreen> {
     final displayedAnswer = isAnswered ? '$correctAnswer' : '?';
 
     return ExerciseLayout(
+      correctValue: correctAnswer,
       title: '+1 и −1',
       example: '$firstNumber $operation 1 = $displayedAnswer',
       currentTask: currentTask,
